@@ -15,6 +15,8 @@ internal sealed class SdkSessionRuntime(
     ILogger<SdkSessionRuntime> log)
     : IAgentSessionRuntime
 {
+    internal static readonly TimeSpan CompactionGracePeriod = TimeSpan.FromMinutes(15);
+
     private readonly ConcurrentDictionary<string, AttachedSession> _sessions = new();
     private readonly ConcurrentDictionary<string, ActiveTurn> _activeTurns = new();
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<int, byte>>
@@ -611,21 +613,34 @@ internal sealed class SdkSessionRuntime(
         var recovered = 0;
         foreach (var (sessionId, turn) in _activeTurns.ToArray())
         {
+            if (!_sessions.TryGetValue(sessionId, out var attached))
+                continue;
+
             bool stalled;
+            DateTimeOffset lastEventAt;
+            DateTimeOffset? compactionStartedAt;
             lock (turn.Sync)
             {
+                lastEventAt = turn.LastEventAt;
+                compactionStartedAt = attached.Compaction.StartedAt;
                 stalled = IsTurnStalled(
-                    turn.LastEventAt,
+                    lastEventAt,
                     now,
                     threshold,
-                    turn.OpenToolCalls.Count > 0);
+                    turn.OpenToolCalls.Count > 0,
+                    compactionStartedAt);
             }
             if (!stalled)
                 continue;
 
+            log.LogWarning(
+                "SDK turn watchdog aborting session {SessionId} after {IdleSeconds}s without runtime events; compaction started at {CompactionStartedAt}",
+                sessionId,
+                (now - lastEventAt).TotalSeconds,
+                compactionStartedAt);
             try
             {
-                await SessionFor(sessionId).Session.AbortAsync(ct);
+                await attached.Session.AbortAsync(ct);
                 if (FailTurn(
                         sessionId,
                         turn,
@@ -649,8 +664,11 @@ internal sealed class SdkSessionRuntime(
         DateTimeOffset lastEventAt,
         DateTimeOffset now,
         TimeSpan threshold,
-        bool hasOpenToolCall = false) =>
-        !hasOpenToolCall && now - lastEventAt >= threshold;
+        bool hasOpenToolCall = false,
+        DateTimeOffset? compactionStartedAt = null) =>
+        !hasOpenToolCall &&
+        now - lastEventAt >= threshold &&
+        !(compactionStartedAt is { } startedAt && now - startedAt < CompactionGracePeriod);
 
     private AttachedSession Attach(
         CopilotSession session,
@@ -675,7 +693,10 @@ internal sealed class SdkSessionRuntime(
     {
         attached.Status.Apply(evt);
         if (!_activeTurns.TryGetValue(sessionId, out var turn))
+        {
+            attached.Compaction.Apply(evt, DateTimeOffset.UtcNow);
             return;
+        }
 
         if (evt is SessionIdleEvent idle)
         {
@@ -691,6 +712,7 @@ internal sealed class SdkSessionRuntime(
         lock (turn.Sync)
         {
             turn.LastEventAt = DateTimeOffset.UtcNow;
+            attached.Compaction.Apply(evt, turn.LastEventAt);
             mapped = turn.Mapper.Map(evt);
             foreach (var streamEvent in mapped)
             {
@@ -956,6 +978,7 @@ internal sealed class SdkSessionRuntime(
         public CopilotSession Session { get; } = session;
         public ISdkClientHost Host { get; } = host;
         public SdkSessionStatusTracker Status { get; } = new(profile);
+        public SdkCompactionTracker Compaction { get; } = new();
         public CancellationTokenSource Lifetime { get; } = lifetime;
         public IDisposable? Subscription { get; set; }
         public bool ConfigurationVerified { get; set; } = true;

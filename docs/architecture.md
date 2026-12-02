@@ -280,8 +280,15 @@ The browser removes provisional bubbles when committed text arrives, and
 
 `session.idle` is the successful turn boundary. Errors publish one error and
 one terminal event; later idle events must not double-complete the turn.
-The stall watchdog aborts silent turns after its configured threshold, but
-exempts open tool calls.
+The stall watchdog aborts silent turns after its configured threshold (90
+seconds by default), but exempts open tool calls. SDK compaction progress is
+internal to the runtime, so an active compaction receives a 15-minute grace
+period from its observed start, including compactions that start before a
+turn. Completion, failure, or abort clears that grace; completion also
+refreshes the normal inactivity clock. After the grace period, a silent
+compaction is eligible for recovery under the normal threshold. Watchdog
+aborts log the session, silence duration, and compaction start before sending
+the abort RPC.
 
 The browser renders permissions inline with **Allow once** and **Deny**
 buttons. Per-session YOLO and agent-wide automatic approval apply only to

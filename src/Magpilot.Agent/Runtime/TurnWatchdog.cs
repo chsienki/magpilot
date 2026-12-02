@@ -8,7 +8,8 @@ namespace Magpilot.Agent.Runtime;
 /// A live turn keeps emitting tool-call / message-chunk updates, so the sweep
 /// only fires when a session has produced nothing for the stall window. The
 /// threshold is deliberately generous (a slow first token on a large context is
-/// normal); tune it with MAGPILOT_TURN_STALL_SECONDS.
+/// normal); tune it with MAGPILOT_TURN_STALL_SECONDS. Compaction receives a
+/// separate grace period because its internal progress is not streamed by the SDK.
 /// </summary>
 public sealed class TurnWatchdog(
     IAgentSessionRuntime runtime,

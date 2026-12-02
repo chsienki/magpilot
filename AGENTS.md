@@ -187,8 +187,10 @@ local iteration.
   or Windows' `copilot` wrapper) that is a direct child of this agent;
   do not classify arbitrary descendants or external processes as SDK-owned.
   Never evict the agent's own runtime.
-- The turn watchdog exempts open tool calls. Silence from a long-running tool
-  is not proof of a stalled model.
+- The turn watchdog exempts open tool calls and gives active SDK compaction a
+  bounded 15-minute grace period. Track compaction at session scope, including
+  outside active turns; completion or abort must not leave the exemption stuck.
+  Internal compaction progress is not streamed as ordinary SDK activity.
 - The SDK's unused in-process FFI alias is excluded from build/publish output.
   Do not re-enable it without an implementation using in-process hosting.
 - Fusion uses `model=auto` plus `fusionTier` (`standard`, `high`, or `max`),

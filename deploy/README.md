@@ -257,7 +257,7 @@ The implementation is [bootstrap.sh](../src/Magpilot.Agent/bootstrap.sh);
 | `MAGPILOT_ENV_FILE` | Native agent settings load path and launcher pairing output path |
 | `MAGPILOT_AUTO_APPROVE` | `true` auto-approves ordinary SDK permission requests |
 | `MAGPILOT_YOLO_DISABLED` | `true` blocks per-session YOLO changes, not agent-wide auto-approval |
-| `MAGPILOT_TURN_STALL_SECONDS` | Silent-turn threshold, default 90; open tool calls are exempt |
+| `MAGPILOT_TURN_STALL_SECONDS` | Silent-turn threshold, default 90; open tool calls are exempt and active compaction receives a 15-minute grace period |
 | `MAGPILOT_BOOTSTRAP_HOOK_DIR` | Optional container hook directory |
 | `MAGPILOT_BOOTSTRAP_HOOK_ENV_ALLOWLIST` | Extra environment names forwarded to hooks |
 

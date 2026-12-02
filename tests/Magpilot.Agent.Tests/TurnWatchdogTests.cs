@@ -84,4 +84,70 @@ public sealed class TurnWatchdogTests
             Threshold,
             hasOpenToolCall: false));
     }
+
+    [Theory]
+    [InlineData(90)]
+    [InlineData(120)]
+    [InlineData(899)]
+    public void Active_compaction_survives_silence_past_the_normal_threshold(int seconds)
+    {
+        Assert.False(SdkSessionRuntime.IsTurnStalled(
+            T0,
+            T0.AddSeconds(seconds),
+            Threshold,
+            compactionStartedAt: T0));
+    }
+
+    [Theory]
+    [InlineData(900)]
+    [InlineData(901)]
+    public void Silent_compaction_is_stalled_at_the_grace_period_boundary(int seconds)
+    {
+        Assert.True(SdkSessionRuntime.IsTurnStalled(
+            T0,
+            T0.AddSeconds(seconds),
+            Threshold,
+            compactionStartedAt: T0));
+    }
+
+    [Fact]
+    public void Compaction_started_before_the_turn_still_receives_grace()
+    {
+        Assert.False(SdkSessionRuntime.IsTurnStalled(
+            T0.AddSeconds(60),
+            T0.AddSeconds(180),
+            Threshold,
+            compactionStartedAt: T0));
+    }
+
+    [Fact]
+    public void Compaction_grace_does_not_override_a_longer_configured_threshold()
+    {
+        Assert.False(SdkSessionRuntime.IsTurnStalled(
+            T0,
+            T0.AddMinutes(15),
+            TimeSpan.FromMinutes(20),
+            compactionStartedAt: T0));
+    }
+
+    [Fact]
+    public void Recent_activity_after_the_compaction_grace_period_is_not_stalled()
+    {
+        Assert.False(SdkSessionRuntime.IsTurnStalled(
+            T0.AddMinutes(15),
+            T0.AddMinutes(16),
+            Threshold,
+            compactionStartedAt: T0));
+    }
+
+    [Fact]
+    public void Open_tool_call_remains_exempt_after_the_compaction_grace_period()
+    {
+        Assert.False(SdkSessionRuntime.IsTurnStalled(
+            T0,
+            T0.AddMinutes(20),
+            Threshold,
+            hasOpenToolCall: true,
+            compactionStartedAt: T0));
+    }
 }
