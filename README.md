@@ -59,7 +59,8 @@ The **hub** serves the Blazor WebAssembly UI, handles browser sign-in, and
 routes requests to the right host. Each **agent** runs Copilot through the
 public GitHub Copilot SDK, using its bundled runtime and the host's files,
 tools, and configuration. Session history lives in the host's Copilot
-session store.
+session store. SDK sessions discover configuration from the selected Copilot
+home and project, including user and project skills and enabled plugins.
 
 The **launcher** runs your installed `copilot` in the terminal and coordinates
 handoff with the local agent. It is installed as `magpilot`; it does not

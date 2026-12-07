@@ -68,6 +68,7 @@ public sealed class SdkSessionProfileMapperTests
             "example-agent",
             Assert.Single(config.CustomAgents!).Name);
         Assert.True(config.Streaming);
+        Assert.True(config.EnableConfigDiscovery);
         Assert.Equal(["example(tool)", "shell"], config.AvailableTools);
         Assert.Equal(["example-mcp"], config.DisabledMcpServers);
         Assert.True(config.SkipCustomInstructions);
@@ -109,6 +110,7 @@ public sealed class SdkSessionProfileMapperTests
         Assert.Equal("C:\\work", config.WorkingDirectory);
         Assert.Equal("example-model", config.Model);
         Assert.Equal("low", config.ReasoningEffort);
+        Assert.True(config.EnableConfigDiscovery);
         Assert.Equal("example-agent", config.Agent);
         Assert.Equal(
             "example-agent",

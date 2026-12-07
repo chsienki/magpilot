@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Text.Json;
+using GitHub.Copilot;
 using Magpilot.Agent.Runtime;
 using Magpilot.Agent.Runtime.Sdk;
 using Magpilot.Agent.Sessions;
@@ -9,6 +11,75 @@ namespace Magpilot.Agent.Tests;
 
 public sealed class SdkClientPoolIntegrationTests
 {
+    [Fact]
+    public async Task Sessions_discover_user_project_and_enabled_plugin_skills()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"magpilot-skills-{Guid.NewGuid():N}");
+        var home = Path.Combine(root, "home");
+        var project = Path.Combine(root, "project");
+        var plugin = Path.Combine(home, "installed-plugins", "test-marketplace", "test-plugin");
+        var disabledPlugin = Path.Combine(home, "installed-plugins", "test-marketplace", "disabled-plugin");
+        Directory.CreateDirectory(home);
+        Directory.CreateDirectory(project);
+        CreateSkill(Path.Combine(home, "skills"), "user-test-skill");
+        CreateSkill(Path.Combine(project, ".github", "skills"), "project-test-skill");
+        CreateSkill(Path.Combine(plugin, "skills"), "plugin-test-skill");
+        CreateSkill(Path.Combine(disabledPlugin, "skills"), "disabled-test-skill");
+        File.WriteAllText(Path.Combine(plugin, "plugin.json"),
+            """{"name":"test-plugin","version":"1.0.0","skills":["skills/"]}""");
+        File.WriteAllText(Path.Combine(disabledPlugin, "plugin.json"),
+            """{"name":"disabled-plugin","version":"1.0.0","skills":["skills/"]}""");
+        File.WriteAllText(Path.Combine(home, "settings.json"),
+            """{"enabledPlugins":{"test-plugin@test-marketplace":true,"disabled-plugin@test-marketplace":false}}""");
+        File.WriteAllText(Path.Combine(home, "config.json"), JsonSerializer.Serialize(new
+        {
+            installedPlugins = new[]
+            {
+                new { name = "test-plugin", marketplace = "test-marketplace", version = "1.0.0", installed_at = "2026-01-01T00:00:00.000Z", enabled = true, cache_path = plugin },
+                new { name = "disabled-plugin", marketplace = "test-marketplace", version = "1.0.0", installed_at = "2026-01-01T00:00:00.000Z", enabled = false, cache_path = disabledPlugin },
+            },
+        }));
+
+        try
+        {
+            await using var client = new CopilotClient(new CopilotClientOptions
+            {
+                Connection = RuntimeConnection.ForStdio(),
+                Mode = CopilotClientMode.CopilotCli,
+                BaseDirectory = home,
+                WorkingDirectory = project,
+            });
+            await client.StartAsync();
+            var create = SdkSessionProfileMapper.Create(SessionRuntimeProfile.Default, project);
+            create.OnPermissionRequest = PermissionHandler.ApproveAll;
+            await using (var session = await client.CreateSessionAsync(create))
+            {
+                await AssertDiscoveredSkillsAsync(session);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static async Task AssertDiscoveredSkillsAsync(CopilotSession session)
+    {
+        var skills = await session.Rpc.Skills.ListAsync();
+        Assert.Contains(skills.Skills, skill => skill.Name == "user-test-skill");
+        Assert.Contains(skills.Skills, skill => skill.Name == "project-test-skill");
+        Assert.Contains(skills.Skills, skill => skill.Name == "plugin-test-skill");
+        Assert.DoesNotContain(skills.Skills, skill => skill.Name == "disabled-test-skill");
+    }
+
+    private static void CreateSkill(string directory, string name)
+    {
+        var path = Path.Combine(directory, name);
+        Directory.CreateDirectory(path);
+        File.WriteAllText(Path.Combine(path, "SKILL.md"),
+            $"---\nname: {name}\ndescription: A discovery test skill\n---\n\nTest skill.\n");
+    }
+
     [Fact]
     public async Task Bundled_runtime_starts_responds_and_stops()
     {
