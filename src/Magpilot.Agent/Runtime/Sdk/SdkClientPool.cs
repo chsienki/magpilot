@@ -129,6 +129,9 @@ internal sealed class SdkClientPool : IHostedService, IAsyncDisposable
         SdkClientKey key,
         CancellationToken ct)
     {
+        CopilotConfigRepair.Repair(
+            CopilotConfigRepair.ConfigDirectory(key.BaseDirectory),
+            _log);
         var host = _factory.Create(key);
         try
         {

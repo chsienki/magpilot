@@ -143,7 +143,9 @@ internal sealed class SdkSessionRuntime(
         CopilotSession session;
         try
         {
-            session = await host.Client.CreateSessionAsync(config, ct);
+            session = await RetryAfterConfigRepairAsync(
+                profile,
+                () => host.Client.CreateSessionAsync(config, ct));
         }
         catch (Exception ex)
         {
@@ -200,10 +202,12 @@ internal sealed class SdkSessionRuntime(
         CopilotSession session;
         try
         {
-            session = await host.Client.ResumeSessionAsync(
-                sessionId,
-                config,
-                ct);
+            session = await RetryAfterConfigRepairAsync(
+                profile,
+                () => host.Client.ResumeSessionAsync(
+                    sessionId,
+                    config,
+                    ct));
         }
         catch (Exception ex)
         {
@@ -945,6 +949,26 @@ internal sealed class SdkSessionRuntime(
             right.AvailableTools ?? [],
             StringComparer.OrdinalIgnoreCase) &&
         left.NoCustomInstructions == right.NoCustomInstructions;
+
+    // The client may have started before a hook or tool wrote an invalid plugin
+    // record; repair it and retry once instead of leaving the session unattached.
+    private async Task<T> RetryAfterConfigRepairAsync<T>(
+        SessionRuntimeProfile profile,
+        Func<Task<T>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (Exception ex) when (
+            CopilotConfigRepair.IsLegacyPluginConfigFailure(ex) &&
+            CopilotConfigRepair.Repair(
+                CopilotConfigRepair.ConfigDirectory(profile.CopilotHome),
+                log))
+        {
+            return await action();
+        }
+    }
 
     private static SessionRuntimeConfigurationException WrapConfigurationFailure(
         string message,
