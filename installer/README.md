@@ -4,6 +4,9 @@ The Windows x64 installer adds a per-host Magpilot agent and the `magpilot`
 terminal command. The agent runs as an interactive user so it can access that
 user's Copilot authentication, projects, and session store.
 
+The setup and uninstall executables and the setup wizard header reuse the
+Magpilot magpie artwork from `src\Magpilot.Web\wwwroot`.
+
 You need a reachable [hub](../deploy/README.md), GitHub Copilot access, and an
 installed, authenticated [Copilot CLI](https://github.com/github/copilot-cli)
 for terminal use. The agent's SDK runtime is bundled separately.
