@@ -6,10 +6,10 @@ name: Release
 #   2. build (windows-latest): self-contained publish of agent + launcher,
 #      run iscc on installer/magpilot.iss, compute SHA256, generate
 #      version.json.
-#   3. release (ubuntu): generate changelog, create a DRAFT GitHub release
+#   3. release (ubuntu): generate changelog, publish a GitHub release
 #      with the installer + sha256 + version.json as assets.
 #
-# Releases are draft by default -- the user reviews + publishes manually.
+# The release is published automatically after the build and tests pass.
 
 on:
   push:
@@ -167,12 +167,12 @@ jobs:
             echo "Existing installs can update in-place with \`magpilot --magpilot-update\` (no manual download required)."
           } > /tmp/release-body.md
 
-      - name: Create draft GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Magpilot ${{ steps.version.outputs.version }}
           body_path: /tmp/release-body.md
-          draft: true
+          draft: false
           files: artifacts/*
           fail_on_unmatched_files: true

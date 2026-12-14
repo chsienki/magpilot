@@ -347,14 +347,13 @@ update discovery.
 
 1. Push the matching `vX.Y.Z` tag. The Windows release workflow validates it
    against `VERSION`, builds/tests, publishes agent and Native AOT launcher,
-   and creates an unsigned installer with SHA256 and `version.json` assets.
-2. Review and publish the draft GitHub Release so installers and hub release
-   discovery can find it.
-3. Verify the running hub's `/api/agent-version` reports that version, refresh
+   and publishes a GitHub Release with an unsigned installer, SHA256, and
+   `version.json` assets.
+2. Verify the running hub's `/api/agent-version` reports that version, refresh
    agents, and exercise an actual Windows update.
 
 Container image workflows start on the **tag push**, independently of
-publishing the draft Windows release. A Watchtower deployment can therefore
+the Windows release workflow completing. A Watchtower deployment can therefore
 update before the installer becomes discoverable. Pin images when the rollout
 must remain coordinated.
 
