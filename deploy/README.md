@@ -160,7 +160,7 @@ Remove-Item Env:\MAGPILOT_AGENT_NAME, Env:\MAGPILOT_ENV_FILE
 ```
 
 Replace `<bundle>` with the generated value. From a Windows source checkout
-with the .NET 10 SDK, the equivalent is
+with the .NET 11 SDK, the equivalent is
 `dotnet run --project .\src\Magpilot.Host -- "--magpilot-pair=<bundle>"`.
 There is no packaged Linux launcher installer in this repository.
 

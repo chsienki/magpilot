@@ -6,7 +6,7 @@ rendering and an offline theme editor; the interactive runners live in
 `scripts`.
 
 These are **Windows terminal diagnostics**, not the browser UI or agent SDK
-runtime. Use a real interactive terminal, PowerShell 7, the .NET 10 SDK,
+runtime. Use a real interactive terminal, PowerShell 7, the .NET 11 SDK,
 Node.js/npm, and an installed, authenticated Copilot CLI.
 
 ## Control launcher styling

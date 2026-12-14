@@ -24,12 +24,12 @@ External clients -------------------------> Agent HTTP API
 
 | Project | Responsibility | Target |
 |---|---|---|
-| `Magpilot.Hub` | Agent registry, authentication, proxying, central logs, web hosting | ASP.NET Core 9 |
-| `Magpilot.Agent` | SDK sessions, history, permissions, ownership, discovery | ASP.NET Core 9 |
-| `Magpilot.Host` | The `magpilot` terminal launcher, pairing, Windows updates | .NET 10, Windows x64 release |
-| `Magpilot.Shared` | HTTP DTOs, SSE events, versioning | .NET 9 |
-| `Magpilot.UI` | Shared Razor components and browser API clients | .NET 9 |
-| `Magpilot.Web` | Blazor WebAssembly shell, published into the hub | .NET 9 |
+| `Magpilot.Hub` | Agent registry, authentication, proxying, central logs, web hosting | ASP.NET Core 11 |
+| `Magpilot.Agent` | SDK sessions, history, permissions, ownership, discovery | ASP.NET Core 11 |
+| `Magpilot.Host` | The `magpilot` terminal launcher, pairing, Windows updates | .NET 11, Windows x64 release |
+| `Magpilot.Shared` | HTTP DTOs, SSE events, versioning | .NET 11 |
+| `Magpilot.UI` | Shared Razor components and browser API clients | .NET 11 |
+| `Magpilot.Web` | Blazor WebAssembly shell, published into the hub | .NET 11 |
 
 The agent bundles the public .NET Copilot SDK's out-of-process runtime. The
 launcher uses a separately installed, authenticated `copilot` executable; it

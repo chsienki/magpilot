@@ -10,8 +10,8 @@
 # /etc/magpilot/bootstrap.d/ and setting MAGPILOT_BOOTSTRAP_HOOK_DIR
 # to that path. See src/Magpilot.Agent/bootstrap.sh for the contract.
 
-ARG DOTNET_SDK=9.0
-ARG DOTNET_RUNTIME=9.0
+ARG DOTNET_SDK=11.0
+ARG DOTNET_RUNTIME=11.0
 
 # --------- Restore + publish (SDK image) ---------
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK} AS build

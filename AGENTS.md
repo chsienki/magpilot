@@ -47,9 +47,8 @@ variables. Its validation and privilege-drop rules are part of the
 | `scripts` | Build, install, acceptance, and terminal diagnostics |
 | `tools/tui-matrix` | Node-based capture rendering and offline theme lab |
 
-The launcher and its tests target .NET 10. Agent, Hub, Shared, UI, Web, and
-their other test projects target .NET 9. Use the .NET 10 SDK with .NET 9 and
-ASP.NET Core 9 runtimes available. CI builds and tests on Windows.
+Every project, including the tests, targets .NET 11. Use the .NET 11 SDK.
+CI builds and tests on Windows.
 Package and bundled-runtime versions live in the project files, not a
 separate prose version catalog.
 

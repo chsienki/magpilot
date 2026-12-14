@@ -11,7 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $toolDirectory = Join-Path $root "tools\tui-matrix"
 $probe = Join-Path $toolDirectory "terminal-probe.mjs"
 $launcherProject = Join-Path $root "src\Magpilot.Host\Magpilot.Host.csproj"
-$launcher = Join-Path $root "src\Magpilot.Host\bin\Release\net10.0\magpilot.exe"
+$launcher = Join-Path $root "src\Magpilot.Host\bin\Release\net11.0\magpilot.exe"
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"

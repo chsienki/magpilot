@@ -179,9 +179,8 @@ Windows x64; the hub and generic agent images target Linux amd64.
 
 ## Build from source
 
-Use the **.NET 10 SDK**, with the **.NET 9 / ASP.NET Core 9 runtimes** available
-for the services and their tests. The launcher targets .NET 10; the other
-projects target .NET 9. Windows is the CI build and test environment.
+Use the **.NET 11 SDK**. Every project targets .NET 11. Windows is the CI
+build and test environment.
 
 ```pwsh
 git clone https://github.com/chsienki/magpilot.git

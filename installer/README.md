@@ -44,9 +44,9 @@ Open a new terminal for the updated `PATH`.
 
 ```text
 %ProgramFiles%\Magpilot\
-  agent\Magpilot.Agent.exe       Self-contained .NET 9 service
+  agent\Magpilot.Agent.exe       Self-contained .NET 11 service
   agent\...                     Bundled SDK runtime and dependencies
-  bin\magpilot.exe              Native AOT .NET 10 launcher
+  bin\magpilot.exe              Native AOT .NET 11 launcher
   bin\conpty.dll                App-local PTY support
   bin\x64\OpenConsole.exe
   bin\arm64\OpenConsole.exe
@@ -209,7 +209,7 @@ resolves. Inspect an Inno Setup `/LOG=<path>` log for helper exit codes.
 
 ## Build the installer
 
-From the repository root, use Windows x64, the .NET 10 SDK, the Native AOT
+From the repository root, use Windows x64, the .NET 11 SDK, the Native AOT
 C++/Windows SDK toolchain, and [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 The release workflow also builds and tests the solution before packaging.
 

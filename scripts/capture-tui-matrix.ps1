@@ -31,7 +31,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 }
 
 $launcherProject = Join-Path $root "src\Magpilot.Host\Magpilot.Host.csproj"
-$launcher = Join-Path $root "src\Magpilot.Host\bin\Release\net10.0\magpilot.exe"
+$launcher = Join-Path $root "src\Magpilot.Host\bin\Release\net11.0\magpilot.exe"
 
 function New-MatrixCase {
     param(

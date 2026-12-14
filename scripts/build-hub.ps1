@@ -9,7 +9,7 @@ try {
     Write-Host "Publishing Magpilot.Web..."
     dotnet publish "src/Magpilot.Web/Magpilot.Web.csproj" -c Release --nologo -v:q
 
-    $src = "src/Magpilot.Web/bin/Release/net9.0/publish/wwwroot"
+    $src = "src/Magpilot.Web/bin/Release/net11.0/publish/wwwroot"
     $dst = "src/Magpilot.Hub/wwwroot"
     if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
     New-Item -ItemType Directory -Path $dst | Out-Null

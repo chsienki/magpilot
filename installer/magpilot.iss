@@ -2,8 +2,8 @@
 ;
 ; Per-machine install (PrivilegesRequired=admin) under %ProgramFiles%\Magpilot.
 ; Ships two components:
-;   - Magpilot Agent  (self-contained .NET 9 publish under {app}\agent\)
-;   - Magpilot Launcher (Native AOT .NET 10 publish under {app}\bin\)
+;   - Magpilot Agent  (self-contained .NET 11 publish under {app}\agent\)
+;   - Magpilot Launcher (Native AOT .NET 11 publish under {app}\bin\)
 ;
 ; Optional install Tasks:
 ;   - addtopath:  append {app}\bin to system PATH (Inno's setoldata replace)
@@ -63,7 +63,7 @@ Name: "schedtask"; Description: "Run the agent at user logon"; GroupDescription:
 Name: "firewall"; Description: "Open Windows Firewall for LAN (TCP 5099, UDP 47823)"; GroupDescription: "Setup options:"; Components: agent
 
 [Files]
-; Self-contained net9.0 publish of Magpilot.Agent (includes runtime + Magpilot.Agent.exe).
+; Self-contained net11.0 publish of Magpilot.Agent (includes runtime + Magpilot.Agent.exe).
 Source: "{#PublishDir}\agent\*"; DestDir: "{app}\agent"; Components: agent; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Native AOT publish of Magpilot.Host (the magpilot.exe launcher + Porta.Pty natives).
 Source: "{#PublishDir}\bin\*"; DestDir: "{app}\bin"; Components: launcher; Flags: ignoreversion recursesubdirs createallsubdirs

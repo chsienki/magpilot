@@ -41,7 +41,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(opts =>
     opts.ForwardedHeaders = ForwardedHeaders.XForwardedFor
         | ForwardedHeaders.XForwardedProto
         | ForwardedHeaders.XForwardedHost;
-    opts.KnownNetworks.Clear();
+    opts.KnownIPNetworks.Clear();
     opts.KnownProxies.Clear();
     var proxyList = builder.Configuration["Hub:TrustedProxies"]
         ?? Environment.GetEnvironmentVariable("MAGPILOT_HUB_TRUSTED_PROXIES");
